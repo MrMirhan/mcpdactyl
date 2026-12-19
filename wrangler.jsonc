@@ -5,9 +5,13 @@
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
   "durable_objects": {
-    "bindings": [{ "name": "MCP_OBJECT", "class_name": "MCPDactylAgent" }]
+    "bindings": [{ "name": "PANEL_STATE", "class_name": "PanelState" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MCPDactylAgent"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MCPDactylAgent"] },
+    { "tag": "v2", "new_sqlite_classes": ["PanelState"] },
+    { "tag": "v3", "deleted_classes": ["MCPDactylAgent"] }
+  ],
   "kv_namespaces": [{ "binding": "PANELS", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }],
   "vars": { "MCPDACTYL_TOOLS": "all" },
   "observability": { "enabled": true }

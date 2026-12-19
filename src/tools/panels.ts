@@ -189,11 +189,16 @@ function registerPanelSwitchTools(
         "Set the active panel for this session. Tools called without an explicit panel arg use it.",
       inputSchema: { name: z.string() },
     },
-    async ({ name }) => {
+    async ({ name }, extra) => {
       try {
         if (!registry.get(name)) return fail(`unknown panel: ${name}`);
-        registry.setActive(name);
+        const before = registry.cachedVersion();
+        await registry.setActive(name);
         const apiVersion = await gate.refresh(registry);
+        // Sent with this response too: the Worker has no open stream for the gate's own notice.
+        if (apiVersion !== before) {
+          await extra.sendNotification({ method: "notifications/tools/list_changed" });
+        }
         return ok({ active: name, apiVersion: apiVersion ?? "unknown" });
       } catch (e) {
         return fail(e);

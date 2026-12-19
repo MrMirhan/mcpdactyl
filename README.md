@@ -79,8 +79,9 @@ The image serves the client tools by default; add `-e MCPDACTYL_TOOLS=all` for t
 
 ### Cloudflare Workers (remote, free tier)
 
-`worker/index.ts` runs MCPDactyl as a remote MCP server via the `agents` `McpAgent` on a Durable
-Object (per-session active panel) with Workers KV for the shared panel registry. The WebSocket
+`worker/index.ts` runs MCPDactyl as a remote MCP server. Each request is handled on its own, and one
+small Durable Object holds the saved panels and the active panel of each session, with a copy of the
+panels in Workers KV. A session that nobody uses for 30 days is forgotten. The WebSocket
 console tool is omitted on Workers (`ws` is Node-only). All other tools are identical — they reuse
 the same `pteroRequest` and tool modules.
 
@@ -91,7 +92,7 @@ npx wrangler deploy                        # needs a Cloudflare account (free pl
 
 Endpoint: `https://<worker>.workers.dev/mcp` (Streamable HTTP). Choose the surface with the
 `MCPDACTYL_TOOLS` var (`wrangler.jsonc` ships with `all`); seed read-only panels with an `MCPDACTYL_PANELS` secret or let clients
-`panel_add` at runtime (persisted to KV).
+`panel_add` at runtime.
 
 **Protect the public endpoint with a bearer token.** Set `MCPDACTYL_HTTP_TOKEN` as a secret and every
 request must send `Authorization: Bearer <token>` — otherwise anyone who reaches the URL can use
@@ -111,7 +112,11 @@ which injects the header:
 }}}
 ```
 
-`pnpm cf:check` validates the build without deploying; `pnpm cf:dev` runs it locally.
+`pnpm cf:check` validates the build without deploying; `pnpm cf:dev` runs it locally, and
+`node scripts/smoke-worker.mjs` tests that local server.
+
+Upgrading from a version that used `McpAgent`: the `v3` migration deletes its Durable Objects. They hold
+finished MCP sessions only. Saved panels are read from KV on the first request.
 
 Free-tier fit: Workers 100k req/day, Durable Objects on the free plan (SQLite), KV 100k reads + 1k
 writes/day — ample for a personal proxy. CPU limit (10ms/invocation) is fine because the work is

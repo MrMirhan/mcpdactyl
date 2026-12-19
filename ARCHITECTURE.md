@@ -48,8 +48,8 @@ src/
     application/          # admin_* (servers, nodes, users, locations, nests, eggs, tags, db hosts)
     admin/                # adminapi_*: the 2.0 Admin API, generated (definitions.ts) + schema-to-zod + registrar
 worker/
-  index.ts                # Cloudflare Workers entry: McpAgent on a Durable Object
-  kv-store.ts             # KvPanelStore: the panel store on Workers KV
+  index.ts                # Cloudflare Workers entry: one server per request
+  panel-state.ts          # PanelState Durable Object and SharedPanelStore
 scripts/
   smoke.mjs               # end-to-end stdio smoke test (no real panel needed)
   smoke-http.mjs          # end-to-end Streamable HTTP smoke test
@@ -185,17 +185,19 @@ A second entry, `worker/index.ts`, runs the server as a remote MCP server on Clo
 (free tier). It reuses everything portable and swaps only the runtime edges:
 
 - `PanelRegistry` takes a `PanelStore` (interface in `config/panels.ts`). Node uses `FilePanelStore`
-  (the `panels.json` file); Workers uses `worker/kv-store.ts` `KvPanelStore` (Workers KV, shared
-  across sessions; `MCPDACTYL_PANELS` seed makes it read-only).
+  (the `panels.json` file); Workers uses `worker/panel-state.ts` `SharedPanelStore` (one `PanelState`
+  Durable Object shared by all sessions, with a copy in Workers KV; `MCPDACTYL_PANELS` seed makes the
+  panels read-only).
 - Tool registration is shared via `register.ts` `registerCore()`, which registers every group except
   the WebSocket console (the `ws` package is Node-only, so it never enters the Worker bundle). The
   Node entry adds `console` on top; the Worker does not.
-- Transport: `agents` `McpAgent` (a Durable Object) via `MCPDactylAgent.serve("/mcp")` — Streamable
-  HTTP, with per-session active-panel state in the session's Durable Object.
+- Transport: the SDK's `WebStandardStreamableHTTPServerTransport`, stateless: every request builds its
+  own server, registry and transport. The first response issues an `Mcp-Session-Id`; `panel_use` saves
+  the choice under it. KV is not used for that, because a stale read would send a command to the wrong
+  panel. A Durable Object per session is not used either, because those objects are never deleted.
 - `pteroRequest` is pure `fetch`/Web APIs, so it runs unchanged on workerd. Multipart uses the global
   `FormData` and `Blob`.
-- Config: `wrangler.jsonc` (DO binding `MCP_OBJECT` → class `MCPDactylAgent`, `new_sqlite_classes`
-  migration, KV binding `PANELS`, `nodejs_compat`). `pnpm cf:check` validates the build (dry-run).
+- Config: `wrangler.jsonc` (DO binding `PANEL_STATE` → class `PanelState`, migrations, KV binding `PANELS`, `nodejs_compat`). `pnpm cf:check` validates the build (dry-run).
 
 `PanelProfile` lives in `config/panels.ts` (not `store.ts`) so the Worker's type/import graph never
 pulls in the Node-only `store.ts` (`node:fs`).

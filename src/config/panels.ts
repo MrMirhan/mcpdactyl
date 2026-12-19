@@ -19,6 +19,9 @@ export interface PanelProfile {
 export interface PanelStore {
   load(): Promise<PanelProfile[]>;
   save(panels: PanelProfile[]): Promise<void>;
+  /** Only for a store that outlives the registry: the Worker builds a new registry per request. */
+  loadActive?(): Promise<string | undefined>;
+  saveActive?(name: string | undefined): Promise<void>;
 }
 
 export interface ResolvedPanel {
@@ -79,6 +82,7 @@ export class PanelRegistry {
   async ensureLoaded(): Promise<void> {
     if (this.loaded) return;
     this.panels = await this.store.load();
+    this.active = await this.store.loadActive?.();
     this.loaded = true;
   }
 
@@ -94,7 +98,8 @@ export class PanelRegistry {
     return this.active;
   }
 
-  setActive(name: string): void {
+  async setActive(name: string): Promise<void> {
+    if (!this.locked) await this.store.saveActive?.(name);
     this.active = name;
   }
 
@@ -122,7 +127,10 @@ export class PanelRegistry {
     const wasDefault = this.get(name)?.default ?? false;
     const before = this.panels.length;
     this.panels = this.panels.filter((p) => p.name !== name);
-    if (this.active === name) this.active = undefined;
+    if (this.active === name) {
+      await this.store.saveActive?.(undefined);
+      this.active = undefined;
+    }
     const first = this.panels[0];
     if (wasDefault && first) first.default = true;
     const changed = this.panels.length !== before;

@@ -50,7 +50,7 @@ describe("PanelRegistry", () => {
     });
     await r.add({ name: "b", baseUrl: "https://b", clientKey: "k" });
     expect((await r.resolve({})).name).toBe("a");
-    r.setActive("b");
+    await r.setActive("b");
     expect((await r.resolve({})).name).toBe("b");
     expect((await r.resolve({ panel: "a" })).name).toBe("a");
   });
