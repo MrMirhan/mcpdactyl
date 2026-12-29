@@ -109,7 +109,7 @@ API gains routes such as `/tags`, `/eggs` and `/nodes/deployable`. The Client AP
   since the panel may have been upgraded, then fails with a message naming the version the panel runs.
 - **Gate** (`tools/gate.ts`): `registerCore` wraps the server so every registered tool is remembered, and
   `VersionGate.apply(version)` enables or disables them: nest tools on 1.x, tag tools, `admin_node_deployable`
-  and the 115 `adminapi_*` tools on 2.0. While the version is unknown the small 1.x and 2.0 sets are listed
+  and the 108 `adminapi_*` tools on 2.0. While the version is unknown the small 1.x and 2.0 sets are listed
   and the Admin API is not. The SDK sends `tools/list_changed` when a tool is enabled or disabled. The gate
   is a courtesy to the model's context; the guard is what keeps a call correct, because a call can name
   any panel.
@@ -172,7 +172,7 @@ binaries through the model context. The panel's upload response ignores a target
 
 ## Tool surface
 
-About 120 hand-written tools plus the 115 generated ones. To avoid flooding clients:
+About 120 hand-written tools plus the 108 generated ones. To avoid flooding clients:
 - Client ops are first-class tools, prefixed by domain (`server_`, `files_`, `db_`, …).
 - Application tools are prefixed `admin_`, and the Admin API `adminapi_`. Both are **opt-in** via
   `MCPDACTYL_TOOLS=client|admin|all` (default `client`); `admin` and `all` include the Admin API, which the

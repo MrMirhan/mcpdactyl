@@ -22,7 +22,10 @@ export async function buildServer(seed?: PanelProfile): Promise<McpServer> {
 
   const mode = normalizeToolsMode(process.env.MCPDACTYL_TOOLS);
   const gate = registerCore(server, registry, mode);
-  void gate.refresh(registry);
+  // Probe before the transport connects: a client lists tools right after initialize, and
+  // many never list again, so a later tools/list_changed would come too late for them.
+  // The probe gives up on its own after a few seconds.
+  await gate.refresh(registry);
   // Console tail uses the Node-only `ws` package, so it lives only in the Node entry.
   if (mode === "client" || mode === "all") registerClientConsoleTools(server, registry);
 
