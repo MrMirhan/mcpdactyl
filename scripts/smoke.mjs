@@ -130,7 +130,7 @@ try {
     await new Promise((r) => setTimeout(r, 200));
     const v2Names = (await adminClient.listTools()).tools.map((t) => t.name);
     assert(v2Names.includes("adminapi_get_settings"), "Admin API shown for a 2.0 panel");
-    assert(v2Names.filter((n) => n.startsWith("adminapi_")).length === 115, "all 115 Admin API tools");
+    assert(v2Names.filter((n) => n.startsWith("adminapi_")).length === 108, "all 108 Admin API tools");
     assert(!v2Names.includes("admin_nest_list"), "nest tools hidden for a 2.0 panel");
     assert(v2Names.includes("admin_tag_list"), "tag tools shown for a 2.0 panel");
     assert(changed, "client got tools/list_changed");

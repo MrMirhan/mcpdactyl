@@ -16,6 +16,21 @@ const PREFIX = "/api/admin";
 const NAME_OK = /^[A-Za-z0-9_.-]{1,64}$/;
 const METHODS = ["get", "post", "put", "patch", "delete"];
 
+// Routes the panel serves to a signed-in browser session only (RequireSessionAuthentication).
+// An API key always gets 403 there, so no tool is generated for them.
+const SESSION_ONLY = new Set([
+  "POST /extensions",
+  "DELETE /extensions/{extension}",
+  "PATCH /extensions/{extension_id}/settings",
+  "POST /extensions/{extension}/enable",
+  "POST /extensions/{extension}/disable",
+  "GET /nodes/{node_id}/configuration",
+  "POST /nodes/{node_id}/deploy-token",
+]);
+
+// The spec marks some list filters and paging parameters as required; the panel does not.
+const LIST_PARAM = /^(filter\[.+\]|sort|per_page)$/;
+
 const source = process.argv[2] ?? DEFAULT_SOURCE;
 const raw = /^https?:/.test(source)
   ? await (await fetch(source)).text()
@@ -121,6 +136,7 @@ for (const [rawPath, item] of Object.entries(doc.paths)) {
     const op = item[method];
     if (!op) continue;
     const path = rawPath.slice(PREFIX.length);
+    if (SESSION_ONLY.has(`${method.toUpperCase()} ${path}`)) continue;
     const tool = toolName(op.operationId);
     if (seen.has(tool)) throw new Error(`duplicate tool ${tool}`);
     seen.add(tool);
@@ -155,7 +171,7 @@ for (const [rawPath, item] of Object.entries(doc.paths)) {
       const entry = { name: p.name, arg: claim(safeArg(p.name), "query"), schema };
       const d = clip(p.description);
       if (d) entry.description = d;
-      if (p.required) entry.required = true;
+      if (p.required && !LIST_PARAM.test(p.name)) entry.required = true;
       query.push(entry);
     }
     if (query.some((q) => q.name === "per_page") && !query.some((q) => q.name === "page")) {

@@ -8,7 +8,7 @@ Panels are not baked into the install config — you add them at runtime and swi
 MCPDactyl detects whether a panel runs 1.x or 2.0 and offers the tools that fit it.
 
 > Status: v0.1. The full Client API and Application (admin) API for 1.x and 2.0, plus the 2.0 Admin
-> API (~230 tools on a 2.0 panel). 2.0 support follows the 2.0 beta documentation and has not been run
+> API (~220 tools on a 2.0 panel). 2.0 support follows the 2.0 beta documentation and has not been run
 > against a live 2.0 panel yet; 1.x is the better-exercised path. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the design.
 
 ## Install
@@ -149,7 +149,8 @@ probes again, for a panel upgraded since. Pin it with `apiVersion: "1"` or `"2"`
 The version decides what is offered and how a call is sent:
 
 - 1.x: nest tools (`admin_nest_list`, `admin_nest_get`) are listed. `admin_egg_list` without `nest` collects every egg through the nests.
-- 2.0: tag tools (`admin_tag_list`, `admin_tag_get`), `admin_node_deployable` and the whole Admin API (`adminapi_*`, 115 tools) are listed. `admin_egg_list` and `admin_egg_get` use the flat egg routes, and a `nest` id is mapped to its tag through `legacy_nest_id`.
+- 2.0: routes the panel only serves to a browser session (extension management, `GET /api/admin/nodes/{node}/configuration`, node deploy tokens) have no tool, since an API key always gets 403 there. `admin_node_config` reads the node configuration through the Application API.
+- 2.0: tag tools (`admin_tag_list`, `admin_tag_get`), `admin_node_deployable` and the whole Admin API (`adminapi_*`, 108 tools) are listed. `admin_egg_list` and `admin_egg_get` use the flat egg routes, and a `nest` id is mapped to its tag through `legacy_nest_id`.
 - Unknown (not detected yet): both small sets are listed and the Admin API is not.
 
 The tool list follows the active panel and the client is sent `tools/list_changed` when it changes.

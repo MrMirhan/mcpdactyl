@@ -1111,120 +1111,6 @@ export const ADMIN_OPS: AdminOp[] = [
     pathParams: [],
   },
   {
-    tool: "adminapi_install_extension",
-    method: "POST",
-    path: "/extensions",
-    description: "Install extension. Installs an uploaded .pteroext or .zip extension package.",
-    pathParams: [],
-    body: {
-      kind: "form",
-      required: true,
-      schema: {
-        type: "object",
-        properties: {
-          package: {
-            type: "string",
-            format: "binary",
-            description: "Extension archive to install.",
-          },
-          enable: {
-            type: "boolean",
-            description: "Enable the extension after installing it.",
-          },
-        },
-        required: ["package"],
-      },
-    },
-  },
-  {
-    tool: "adminapi_update_extension_settings",
-    method: "PATCH",
-    path: "/extensions/{extension_id}/settings",
-    description:
-      "Update extension settings. Validates against the extension's declared rules and persists the submitted values. Omitted fields keep their stored values.",
-    pathParams: [
-      {
-        name: "extension_id",
-        arg: "extension",
-        type: "string",
-        description: "The ID of the extension.",
-      },
-    ],
-    body: {
-      kind: "json",
-      required: true,
-      schema: {
-        type: "object",
-        properties: {
-          settings: {
-            type: "object",
-            description: "Field values keyed by input name, as described by the settings schema.",
-            additionalProperties: {
-              nullable: true,
-              oneOf: [
-                {
-                  type: "string",
-                },
-                {
-                  type: "number",
-                },
-                {
-                  type: "boolean",
-                },
-              ],
-            },
-          },
-        },
-        required: ["settings"],
-      },
-    },
-  },
-  {
-    tool: "adminapi_remove_extension",
-    method: "DELETE",
-    path: "/extensions/{extension}",
-    description:
-      "Remove extension. Deletes extension files, published assets, and the install record.",
-    pathParams: [
-      {
-        name: "extension",
-        arg: "extension",
-        type: "string",
-        description: "The extension.",
-      },
-    ],
-  },
-  {
-    tool: "adminapi_disable_extension",
-    method: "POST",
-    path: "/extensions/{extension}/disable",
-    description:
-      "Disable extension. Disables an installed extension without removing files or data.",
-    pathParams: [
-      {
-        name: "extension",
-        arg: "extension",
-        type: "string",
-        description: "The extension.",
-      },
-    ],
-  },
-  {
-    tool: "adminapi_enable_extension",
-    method: "POST",
-    path: "/extensions/{extension}/enable",
-    description:
-      "Enable extension. Enables an installed extension, publishes assets, and runs migrations.",
-    pathParams: [
-      {
-        name: "extension",
-        arg: "extension",
-        type: "string",
-        description: "The extension.",
-      },
-    ],
-  },
-  {
     tool: "adminapi_get_extension_settings",
     method: "GET",
     path: "/extensions/{extension}/settings",
@@ -2291,7 +2177,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Filter allocations by exact IP address.",
         },
         description: "Filter allocations by exact IP address.",
-        required: true,
       },
       {
         name: "filter[port]",
@@ -2301,7 +2186,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Filter allocations by exact port.",
         },
         description: "Filter allocations by exact port.",
-        required: true,
       },
       {
         name: "filter[ip_alias]",
@@ -2311,7 +2195,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Filter allocations by IP alias.",
         },
         description: "Filter allocations by IP alias.",
-        required: true,
       },
       {
         name: "sort",
@@ -2323,7 +2206,6 @@ export const ADMIN_OPS: AdminOp[] = [
         },
         description:
           "Sort allocations by id, ip, or port. Prefix with a hyphen for descending order.",
-        required: true,
       },
       {
         name: "per_page",
@@ -2333,7 +2215,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Results to return per page.",
         },
         description: "Results to return per page.",
-        required: true,
       },
       {
         name: "page",
@@ -2380,36 +2261,6 @@ export const ADMIN_OPS: AdminOp[] = [
     method: "GET",
     path: "/nodes/{node_id}/allocations/ips",
     description: "List node allocation IPs. Returns distinct allocation IP addresses for a node.",
-    pathParams: [
-      {
-        name: "node_id",
-        arg: "node_id",
-        type: "integer",
-        description: "The node ID.",
-      },
-    ],
-  },
-  {
-    tool: "adminapi_get_node_configuration",
-    method: "GET",
-    path: "/nodes/{node_id}/configuration",
-    description:
-      "Get node configuration. Returns the raw Wings configuration payload for a node, including daemon authentication tokens.",
-    pathParams: [
-      {
-        name: "node_id",
-        arg: "node_id",
-        type: "integer",
-        description: "The node ID.",
-      },
-    ],
-  },
-  {
-    tool: "adminapi_create_node_deploy_token",
-    method: "POST",
-    path: "/nodes/{node_id}/deploy-token",
-    description:
-      "Create node deploy token. Creates or reuses an application API key that can deploy the specified node.",
     pathParams: [
       {
         name: "node_id",
@@ -2858,7 +2709,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Filter backups by UUID.",
         },
         description: "Filter backups by UUID.",
-        required: true,
       },
       {
         name: "filter[name]",
@@ -2868,7 +2718,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Filter backups by name.",
         },
         description: "Filter backups by name.",
-        required: true,
       },
       {
         name: "sort",
@@ -2880,7 +2729,6 @@ export const ADMIN_OPS: AdminOp[] = [
         },
         description:
           "Sort backups by id, bytes, or created_at. Prefix with a hyphen for descending order.",
-        required: true,
       },
       {
         name: "per_page",
@@ -2890,7 +2738,6 @@ export const ADMIN_OPS: AdminOp[] = [
           description: "Results to return per page.",
         },
         description: "Results to return per page.",
-        required: true,
       },
       {
         name: "page",

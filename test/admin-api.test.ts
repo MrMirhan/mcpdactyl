@@ -48,9 +48,23 @@ function keysOf(type: unknown, found: string[] = []): string[] {
 describe("Admin API tools", () => {
   it("registers one tool per operation of the 2.0 Admin API", () => {
     const tools = setup();
-    expect(ADMIN_OPS).toHaveLength(115);
-    expect(tools.size).toBe(115);
-    expect(new Set(ADMIN_OPS.map((o) => `${o.method} ${o.path}`)).size).toBe(115);
+    expect(ADMIN_OPS).toHaveLength(108);
+    expect(tools.size).toBe(108);
+    expect(new Set(ADMIN_OPS.map((o) => `${o.method} ${o.path}`)).size).toBe(108);
+  });
+
+  it("leaves out the routes that only accept a panel session", () => {
+    const names = ADMIN_OPS.map((o) => o.tool);
+    expect(names).not.toContain("adminapi_get_node_configuration");
+    expect(names).not.toContain("adminapi_create_node_deploy_token");
+    expect(names).not.toContain("adminapi_install_extension");
+  });
+
+  it("does not require list filters or paging", () => {
+    const required = ADMIN_OPS.flatMap((o) => o.query ?? []).filter(
+      (q) => q.required && /^(filter\[|sort$|per_page$)/.test(q.name),
+    );
+    expect(required).toEqual([]);
   });
 
   it("only uses tool and property names an LLM API accepts", () => {
@@ -105,15 +119,14 @@ describe("Admin API tools", () => {
   });
 
   it("uploads a file as multipart, decoding base64", async () => {
-    const calls = routeFetch({ "POST /api/admin/extensions": () => ({}) });
+    const calls = routeFetch({ "POST /api/admin/eggs/import": () => ({}) });
     await setup()
-      .get("adminapi_install_extension")
-      ?.handler({ package: btoa("zipbytes"), enable: true });
+      .get("adminapi_import_egg")
+      ?.handler({ import_file: btoa("filebytes") });
     const form = calls[0]?.body as FormData;
     expect(form).toBeInstanceOf(FormData);
-    expect(form.get("enable")).toBe("1");
-    const file = form.get("package") as File;
-    expect(await file.text()).toBe("zipbytes");
+    const file = form.get("import_file") as File;
+    expect(await file.text()).toBe("filebytes");
   });
 
   it("sends an egg file given as JSON text without decoding it", async () => {
